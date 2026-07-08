@@ -9,8 +9,6 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    # Tells pydantic to load values from a .env file if present,
-    # and to ignore any env vars we haven't declared here.
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     app_name: str = "RAG Service"
@@ -22,9 +20,6 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./dev.db"
 
     # --- Auth / JWT ---
-    # secret_key signs the JWTs. The default is fine for local dev, but MUST be
-    # overridden with a long random value in production (via the SECRET_KEY env
-    # var). If it leaks, anyone can forge login tokens.
     secret_key: str = "dev-secret-change-me-in-production"
     algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
@@ -38,6 +33,13 @@ class Settings(BaseSettings):
     rate_limit_max_requests: int = 30  # allowed queries per window, per user
     rate_limit_window_seconds: int = 60
 
+    # --- RAG engine ---
+    qdrant_url: str = "http://localhost:6333"
+    qdrant_api_key: str = ""  # empty -> treated as no key (local Qdrant)
+    qdrant_collection: str = "researchpaper_qa"
+    groq_api_key: str = ""
+    llm_model: str = "llama-3.3-70b-versatile"
+    embedding_model: str = "all-MiniLM-L6-v2"
 
-# A single shared settings instance imported across the app.
+
 settings = Settings()

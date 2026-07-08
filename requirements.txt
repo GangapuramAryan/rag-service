@@ -23,3 +23,16 @@ psycopg2-binary==2.9.10
 # Testing
 pytest==8.3.4
 httpx==0.28.1
+
+# RAG engine
+langchain
+langchain-community
+langchain-huggingface
+langchain-qdrant
+langchain-groq
+langchain-text-splitters
+qdrant-client
+sentence-transformers
+rank-bm25
+pypdf
+numpy

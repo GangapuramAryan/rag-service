@@ -54,9 +54,14 @@ def process_document(document_id: uuid.UUID) -> None:
         doc.status = "processing"
         db.commit()
 
-        file_path = str(Path(settings.storage_dir) / str(doc.user_id) / f"{doc.id}.pdf")
+        file_path = str(
+            Path(settings.storage_dir) / str(doc.user_id) / f"{doc.id}.pdf"
+        )
         engine.ingest_document(
-            file_path=file_path, document_id=str(doc.id), user_id=str(doc.user_id)
+            file_path=file_path,
+            document_id=str(doc.id),
+            user_id=str(doc.user_id),
+            filename=doc.filename,
         )
 
         doc.status = "ready"
