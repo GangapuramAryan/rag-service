@@ -1,0 +1,12 @@
+# Never copy these into the image
+.venv
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.git
+.gitignore
+.env
+dev.db
+storage
+*.md

@@ -1,0 +1,50 @@
+# Boots three connected services: the API app, PostgreSQL, and Redis.
+# Run everything with:  docker compose up --build
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: raguser
+      POSTGRES_PASSWORD: ragpass
+      POSTGRES_DB: ragdb
+    volumes:
+      # Named volume keeps your database data even after containers are removed.
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U raguser -d ragdb"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app:
+    build: .
+    depends_on:
+      # Wait until the database and redis report healthy before starting.
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      # Inside the compose network, services reach each other by name (db, redis).
+      DATABASE_URL: postgresql://raguser:ragpass@db:5432/ragdb
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: dev-secret-change-me-in-production
+    ports:
+      - "8000:8000"
+    volumes:
+      # Uploaded PDFs land here and stay visible on your Mac.
+      - ./storage:/app/storage
+    # Create tables, then start the server.
+    command: sh -c "python -m scripts.create_tables && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+
+volumes:
+  postgres_data:
